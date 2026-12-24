@@ -38,6 +38,10 @@ Start-Sleep 12; Shot '2-installed'
 
 $r = Cdp open
 Check ($r -match 'tiles=70') 'page shows 70 icons'
+if ($r -notmatch 'tiles=70') {
+  Get-ChildItem "$env:LOCALAPPDATA\hermes\desktop-plugins" -Recurse | Select-Object -Expand FullName | Write-Host
+  Get-ChildItem "$env:LOCALAPPDATA\hermes\logs" -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "== $($_.Name)"; Get-Content $_.FullName -Tail 40 | Write-Host }
+}
 Start-Sleep 1; Shot '3-page'
 Cdp click zeus | Out-Null; Start-Sleep 3; Shot '4-zeus'
 Check ((State).name -eq 'zeus') 'click zeus'

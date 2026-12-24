@@ -20,15 +20,18 @@ const js = async s => {
   const r = await call('Runtime.evaluate', { expression: `(async()=>{${s}})()`, awaitPromise: true, returnByValue: true })
   return r.result.exceptionDetails ? 'ERR ' + JSON.stringify(r.result.exceptionDetails.exception) : r.result.result.value
 }
-const press = t =>
-  js(`const b=[...document.querySelectorAll('button')].find(b=>b.textContent.trim().startsWith(${JSON.stringify(t)}));
-      if(!b)return 'no button';b.click();return 'ok '+b.textContent`)
+const press = (t, tries = 1) =>
+  js(`for(let i=0;i<${tries};i++){
+        const b=[...document.querySelectorAll('button')].find(b=>b.textContent.trim().startsWith(${JSON.stringify(t)}));
+        if(b){b.click();return 'ok '+b.textContent}
+        await new Promise(r=>setTimeout(r,1000))}
+      return 'no button'`)
 const code = {
-  skip: () => press('Skip setup'),
+  skip: () => press('Skip setup', 90),
   open: () =>
-    js(`location.hash='#/icon-switcher';
-        for(let i=0;i<40;i++){await new Promise(r=>setTimeout(r,500));if(document.querySelectorAll('[data-icon]').length>=70)break}
-        return 'tiles='+document.querySelectorAll('[data-icon]').length+' hash='+location.hash+' text='+document.body.innerText.slice(0,300).replace(/\\n/g,' | ')`),
+    js(`const seen=()=>document.querySelectorAll('[data-icon]').length;
+        for(let i=0;i<45&&seen()<70;i++){if(!location.hash.startsWith('#/icon-switcher'))location.hash='#/icon-switcher';await new Promise(r=>setTimeout(r,2000))}
+        return 'tiles='+seen()+' hash='+location.hash+' text='+document.body.innerText.replace(/\\n/g,' | ').slice(0,900)`),
   click: () => js(`const b=document.querySelector('[data-icon="${arg}"]');if(!b)return 'no icon';b.click();return 'ok'`),
   button: async () => {
     await js(`window.confirm=()=>true`)
