@@ -303,11 +303,11 @@ function Handle-Request($r) {
       Use-Icon $name; return 'used'
     }
     'add' {
-      $data = [string]$r.png
-      if (-not $data.StartsWith('data:image/png;base64,')) { return 'bad-image' }
+      $image = [string]$r.png   # not $data: variable names ignore case, and $Data is the plugin folder
+      if (-not $image.StartsWith('data:image/png;base64,')) { return 'bad-image' }
       $base = $name; $i = 2
       while (Test-Path -LiteralPath (Ico-Path $name)) { $name = $base.Substring(0, [Math]::Min($base.Length, 44)) + "-$i"; $i++ }
-      try { Write-Ico ([Convert]::FromBase64String($data.Substring(22))) (Ico-Path $name) } catch { Log "add: $($_.Exception.Message)"; return 'bad-image' }
+      try { Write-Ico ([Convert]::FromBase64String($image.Substring(22))) (Ico-Path $name) } catch { Log "add: $($_.Exception.Message)"; return 'bad-image' }
       Sync-Library; Use-Icon $name; return 'used'
     }
     'delete' {

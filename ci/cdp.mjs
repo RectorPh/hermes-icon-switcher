@@ -27,7 +27,16 @@ const press = (t, tries = 1) =>
         await new Promise(r=>setTimeout(r,1000))}
       return 'no button'`)
 const code = {
-  skip: () => press('Skip setup', 90),
+  skip: async () => {
+    const r = await press('Skip setup', 90)
+    // The one-time "Welcome to Hermes" splash follows; Escape closes it.
+    for (let i = 0; i < 4; i++) {
+      await new Promise(r => setTimeout(r, 1500))
+      for (const type of ['keyDown', 'keyUp'])
+        await call('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
+    }
+    return r
+  },
   open: () =>
     js(`const seen=()=>document.querySelectorAll('[data-icon]').length;
         for(let i=0;i<45&&seen()<70;i++){if(!location.hash.startsWith('#/icon-switcher'))location.hash='#/icon-switcher';await new Promise(r=>setTimeout(r,2000))}
